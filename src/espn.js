@@ -76,10 +76,14 @@ function getRosters(week, demo) {
 function getNfl(week, demo) {
   if (demo) return Promise.resolve(demoNflScoreboard(week));
   return cached(`nfl:${week}`, async () => {
-    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${week}&dates=${SEASON}`);
-    if (!r.ok) return { events: [] };
-    return r.json();
-  }).catch(() => ({ events: [] }));
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${week}&dates=${SEASON}`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (fantasy-playoffs-site)' },
+    });
+    if (!r.ok) throw new Error(`NFL scoreboard HTTP ${r.status}`);
+    const j = await r.json();
+    if (!j.events?.length) throw new Error('NFL scoreboard returned no games');
+    return j;
+  }).catch((e) => { console.error(`NFL scoreboard week ${week}:`, e.message, e.cause?.code || ''); return { events: [] }; });
 }
 
 function nflGames(board) {
@@ -171,7 +175,7 @@ function lineupFor(rosterTeam, week, games) {
       points: pts ?? 0,
       hasPoints: pts !== null,
       proj: proj ?? 0,
-      game: g ? { state: g.state, detail: g.detail, opp: g.opp, home: g.home, score: g.score, oppScore: g.oppScore } : (pro === 'FA' ? null : { state: 'bye', detail: 'BYE', opp: '' }),
+      game: g ? { state: g.state, detail: g.detail, opp: g.opp, home: g.home, score: g.score, oppScore: g.oppScore } : (pro !== 'FA' && Object.keys(games).length ? { state: 'bye', detail: 'BYE', opp: '' } : null),
     };
   });
   const starters = rows.filter((r) => r.slotId !== 20 && r.slotId !== 21)
@@ -242,8 +246,8 @@ export async function getBracket({ demo = false, withLineups = false } = {}) {
     }
     if (status === 'live' && wd) {
       const all = [a, b].flatMap((s) => (s.lineup || lineupFor(wd.byTeam[s.teamId], week, wd.games)).starters || []);
-      const anyStarted = all.some((r) => r.game && r.game.state !== 'pre');
-      const allDone = all.length && all.every((r) => !r.game || r.game.state === 'post' || r.game.state === 'bye');
+      const anyStarted = all.some((r) => (r.game && r.game.state !== 'pre') || r.hasPoints);
+      const allDone = all.length && all.every((r) => r.game && (r.game.state === 'post' || r.game.state === 'bye'));
       if (!anyStarted) status = 'upcoming';
       else if (allDone) status = 'complete';
     }
