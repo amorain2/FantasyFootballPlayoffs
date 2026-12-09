@@ -205,7 +205,7 @@ function playerWeek(player, week) {
   return { pts, proj };
 }
 
-function lineupFor(rosterTeam, week, games) {
+function lineupFor(rosterTeam, week, games, template = []) {
   const entries = rosterTeam?.roster?.entries || [];
   const rows = entries.map((e) => {
     const p = e.playerPoolEntry?.player || {};
@@ -226,14 +226,24 @@ function lineupFor(rosterTeam, week, games) {
       game: g ? { state: g.state, detail: g.detail, opp: g.opp, home: g.home, score: g.score, oppScore: g.oppScore } : (pro !== 'FA' && Object.keys(games).length ? { state: 'bye', detail: 'BYE', opp: '' } : null),
     };
   });
-  const starters = rows.filter((r) => r.slotId !== 20 && r.slotId !== 21)
+  const filled = rows.filter((r) => r.slotId !== 20 && r.slotId !== 21)
     .sort((a, b) => SLOT_ORDER.indexOf(a.slotId) - SLOT_ORDER.indexOf(b.slotId));
+  // Lay starters onto the league's lineup slots so an empty slot shows as empty.
+  const starters = [];
+  const pool = [...filled];
+  for (const slotId of template) {
+    const i = pool.findIndex((r) => r.slotId === slotId);
+    if (i >= 0) starters.push(pool.splice(i, 1)[0]);
+    else starters.push({ empty: true, slotId, slot: SLOT_NAMES[slotId] || String(slotId), name: 'Empty', points: 0, proj: 0, hasPoints: false, game: null });
+  }
+  starters.push(...pool);
   const bench = rows.filter((r) => r.slotId === 20 || r.slotId === 21)
     .sort((a, b) => a.slotId - b.slotId || b.points - a.points);
   const round2 = (n) => Math.round(n * 100) / 100;
   const total = round2(starters.reduce((s, r) => s + r.points, 0));
   // Live projection: actual for finished/in-progress players, projection for those yet to play.
   const projTotal = round2(starters.reduce((s, r) => {
+    if (r.empty) return s;
     const st = r.game?.state;
     if (st === 'post' || st === 'bye') return s + r.points;
     if (st === 'in') return s + Math.max(r.points, r.proj);
@@ -254,14 +264,16 @@ async function leagueContext(demo) {
   const startWeek = Number(process.env.PLAYOFF_START_WEEK || lastReg + 1);
   const currentWeek = league.scoringPeriodId || league.status?.currentMatchupPeriod || 1;
   const { teams, bySeed } = buildTeams(league);
-  return { league, startWeek, currentWeek, teams, bySeed };
+  const counts = league.settings?.rosterSettings?.lineupSlotCounts || {};
+  const template = SLOT_ORDER.flatMap((id) => Array(Number(counts[id] || 0)).fill(id));
+  return { league, startWeek, currentWeek, teams, bySeed, template };
 }
 
 // Resolve the full bracket, including scores for any week that has started.
 export async function getBracket({ demo = false, withLineups = false } = {}) {
   demo = isDemo(demo);
   const ctx = await leagueContext(demo);
-  const { league, startWeek, currentWeek, bySeed } = ctx;
+  const { league, startWeek, currentWeek, bySeed, template } = ctx;
   const weeks = [0, 1, 2, 3].map((r) => startWeek + r);
   const weekData = {};
   await Promise.all(weeks.filter((w) => w <= currentWeek).map(async (w) => {
@@ -286,13 +298,13 @@ export async function getBracket({ demo = false, withLineups = false } = {}) {
     const wd = weekData[week];
     for (const s of [a, b]) {
       if (wd && s.teamId != null) {
-        const lu = lineupFor(wd.byTeam[s.teamId], week, wd.games);
+        const lu = lineupFor(wd.byTeam[s.teamId], week, wd.games, template);
         s.score = lu.total; s.proj = lu.projTotal; s.playing = lu.playing; s.yetToPlay = lu.yetToPlay;
         if (withLineups) s.lineup = lu;
       }
     }
     if (status === 'live' && wd) {
-      const all = [a, b].flatMap((s) => (s.lineup || lineupFor(wd.byTeam[s.teamId], week, wd.games)).starters || []);
+      const all = [a, b].flatMap((s) => (s.lineup || lineupFor(wd.byTeam[s.teamId], week, wd.games, template)).starters || []).filter((r) => !r.empty);
       const anyStarted = all.some((r) => (r.game && r.game.state !== 'pre') || r.hasPoints);
       const allDone = all.length && all.every((r) => r.game && (r.game.state === 'post' || r.game.state === 'bye'));
       if (!anyStarted) status = 'upcoming';

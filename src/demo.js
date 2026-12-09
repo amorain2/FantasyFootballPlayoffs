@@ -89,7 +89,7 @@ export function demoLeague() {
     id: 0,
     scoringPeriodId: DEMO_CURRENT,
     status: { currentMatchupPeriod: DEMO_CURRENT },
-    settings: { name: 'Demo League (sample data)', scheduleSettings: { matchupPeriodCount: DEMO_START - 1, playoffTeamCount: 8 } },
+    settings: { name: 'Demo League (sample data)', rosterSettings: { lineupSlotCounts: { 0: 1, 2: 2, 4: 2, 6: 1, 23: 1, 16: 1, 17: 1, 20: 5 } }, scheduleSettings: { matchupPeriodCount: DEMO_START - 1, playoffTeamCount: 8 } },
     members: OWNERS.map((n, i) => ({ id: `{M${i}}`, displayName: n, firstName: n, lastName: '' })),
     teams,
   };

@@ -118,6 +118,7 @@ function gameLine(p) {
 
 function playerCell(p, side) {
   if (!p) return [`<td class="pc ${side} empty"></td>`, `<td class="pp ${side}"></td>`];
+  if (p.empty) return [`<td class="pc ${side} empty"><div class="pname muted">Empty</div></td>`, `<td class="pp ${side}"><b class="muted">0.00</b></td>`];
   const inj = p.injury ? `<span class="inj">${esc(p.injury[0])}</span>` : '';
   const playing = p.game?.state === 'in' ? 'playing' : '';
   const pc = `<td class="pc ${side} ${playing}">
