@@ -305,7 +305,7 @@ export async function getBracket({ demo = false, withLineups = false } = {}) {
     }
     if (status === 'live' && wd) {
       const all = [a, b].flatMap((s) => (s.lineup || lineupFor(wd.byTeam[s.teamId], week, wd.games, template)).starters || []).filter((r) => !r.empty);
-      const anyStarted = all.some((r) => (r.game && r.game.state !== 'pre') || r.hasPoints);
+      const anyStarted = all.some((r) => (r.game && (r.game.state === 'in' || r.game.state === 'post')) || r.points > 0);
       const allDone = all.length && all.every((r) => r.game && (r.game.state === 'post' || r.game.state === 'bye'));
       if (!anyStarted) status = 'upcoming';
       else if (allDone) status = 'complete';
