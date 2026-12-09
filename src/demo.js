@@ -51,12 +51,12 @@ function draftRosters() {
   POOL.forEach((p, i) => { (byPos[p[1]] ||= []).push(i); });
   const rosters = TEAM_NAMES.map(() => []);
   const need = [[1, 2], [2, 4], [3, 5], [4, 1], [5, 1], [16, 1]];
+  const ptr = {};
   for (const [pos, n] of need) {
     for (let k = 0; k < n; k++) for (let t = 0; t < 10; t++) {
       const list = byPos[pos];
-      const idx = k % 2 === 0 ? t : 9 - t;
-      const pick = list[(k * 10 + idx) % list.length];
-      if (pick !== undefined) rosters[t].push(pick);
+      const i = (ptr[pos] = (ptr[pos] ?? -1) + 1);
+      if (i < list.length) rosters[k % 2 === 0 ? t : 9 - t].push(list[i]);
     }
   }
   return rosters;
