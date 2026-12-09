@@ -7,8 +7,9 @@ primary_region = "ord"
 [env]
   LEAGUE_ID = "1118906136"
   SEASON = "2026"
-  # PLAYOFF_START_WEEK = "15"   # defaults to the week after ESPN's regular season
-  # SEEDS = "18,12,6,9,1,20,7,4" # optional: lock seeds 1-8 by ESPN team id
+  # Playoffs run NFL weeks 14-17 (league decision, Dec 2026). Seeds locked from standings after week 13.
+  PLAYOFF_START_WEEK = "14"
+  SEEDS = "18,12,6,9,1,20,7,4"
 
 [http_service]
   internal_port = 8080
