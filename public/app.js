@@ -109,8 +109,9 @@ function gameLine(p) {
   if (!g) return '';
   if (g.state === 'bye') return '<span class="g bye">BYE</span>';
   const vs = `${g.home ? 'vs' : '@'} ${esc(g.opp)}`;
-  if (g.state === 'post') return `<span class="g post">${vs} · Final ${g.score}-${g.oppScore}</span>`;
-  if (g.state === 'in') return `<span class="g in">${vs} · ${esc(g.detail)} · ${g.score}-${g.oppScore}</span>`;
+  const sc = g.score == null ? '' : ` ${g.score}-${g.oppScore}`;
+  if (g.state === 'post') return `<span class="g post">${vs} · Final${sc}</span>`;
+  if (g.state === 'in') return `<span class="g in">${vs} · ${esc(g.detail)}${sc ? ' ·' + sc : ''}</span>`;
   return `<span class="g pre">${vs} · ${esc(g.detail)}</span>`;
 }
 

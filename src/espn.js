@@ -86,6 +86,50 @@ function getNfl(week, demo) {
   }).catch((e) => { console.error(`NFL scoreboard week ${week}:`, e.message, e.cause?.code || ''); return { events: [] }; });
 }
 
+// Fallback when ESPN's public scoreboard is blocked (it 403s from some cloud hosts):
+// the fantasy API's pro schedule gives kickoff times and whether stats are official.
+function getProSchedule() {
+  return cached('proSched', () => fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${SEASON}?view=proTeamSchedules_wl`, {
+    headers: { Accept: 'application/json', 'User-Agent': 'fantasy-playoffs-site' },
+  }).then((r) => { if (!r.ok) throw new Error(`pro schedule HTTP ${r.status}`); return r.json(); }), 10 * 60000);
+}
+const TZ = process.env.TZ_DISPLAY || 'America/Chicago';
+function kickoffLabel(ms) {
+  return new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: TZ }).format(new Date(ms));
+}
+async function scheduleGames(week) {
+  try {
+    const o = await getProSchedule();
+    const now = Date.now();
+    const out = {};
+    for (const t of o.settings?.proTeams || []) {
+      const g = t.proGamesByScoringPeriod?.[String(week)]?.[0];
+      const ab = PRO_TEAMS[t.id];
+      if (!ab || !g) continue;
+      const home = g.homeProTeamId === t.id;
+      const opp = PRO_TEAMS[home ? g.awayProTeamId : g.homeProTeamId] || '';
+      let state = 'pre', detail = kickoffLabel(g.date);
+      if (now >= g.date) {
+        const over = g.statsOfficial || now - g.date > 4 * 3600000;
+        state = over ? 'post' : 'in';
+        detail = over ? 'Final' : 'In progress';
+      }
+      out[ab] = { state, detail, opp, home, score: null, oppScore: null, date: g.date };
+    }
+    return out;
+  } catch (e) {
+    console.error(`pro schedule week ${week}:`, e.message);
+    return {};
+  }
+}
+
+export async function getGames(week, demo) {
+  const board = await getNfl(week, demo);
+  const games = nflGames(board);
+  if (Object.keys(games).length || demo) return games;
+  return scheduleGames(week);
+}
+
 function nflGames(board) {
   // abbrev -> { state, detail, opp, home, score, oppScore }
   const out = {};
@@ -217,8 +261,7 @@ export async function getBracket({ demo = false, withLineups = false } = {}) {
   const weeks = [0, 1, 2, 3].map((r) => startWeek + r);
   const weekData = {};
   await Promise.all(weeks.filter((w) => w <= currentWeek).map(async (w) => {
-    const [ros, nfl] = await Promise.all([getRosters(w, demo), getNfl(w, demo)]);
-    const games = nflGames(nfl);
+    const [ros, games] = await Promise.all([getRosters(w, demo), getGames(w, demo)]);
     weekData[w] = { games, byTeam: Object.fromEntries((ros.teams || []).map((t) => [t.id, t])) };
   }));
 
