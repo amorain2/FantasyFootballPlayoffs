@@ -182,6 +182,10 @@ function buildTeams(league) {
   if (process.env.SEEDS) {
     const ids = process.env.SEEDS.split(',').map((s) => Number(s.trim()));
     order = ids.map((id) => teams.find((t) => t.id === id)).filter(Boolean);
+    // Remaining teams follow in ESPN standings order (they're outside the bracket).
+    const rest = teams.filter((t) => !order.includes(t))
+      .sort((a, b) => (a.espnSeed || 99) - (b.espnSeed || 99) || b.pct - a.pct || b.pointsFor - a.pointsFor);
+    order = order.concat(rest);
   } else if (teams.length && teams.every((t) => t.espnSeed > 0)) {
     order = [...teams].sort((a, b) => a.espnSeed - b.espnSeed);
   } else {

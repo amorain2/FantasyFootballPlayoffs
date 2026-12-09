@@ -141,16 +141,34 @@ td.playing { background: #ef44440d; }
 .bench .lineup tbody tr:first-child td { border-top: 1px solid var(--line); }
 
 /* tablet: bracket scrolls horizontally */
-@media (max-width: 1050px) and (min-width: 721px) {
-  .bracket { grid-template-columns: repeat(4, 240px); overflow-x: auto; padding-bottom: 8px; }
+.swipe-hint { display: none; }
+@media (max-width: 1050px) {
+  .bracket { grid-template-columns: repeat(4, 230px); overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .col { scroll-snap-align: start; }
 }
 
 /* phone: stacked rounds */
 @media (max-width: 720px) {
   .app { padding: 12px; }
-  .bracket { grid-template-columns: 1fr; gap: 22px; }
-  .col-body { min-height: 0; gap: 10px; }
-  .slot::after, .slot::before, .col-body::after { display: none !important; }
+  .swipe-hint { display: block; color: var(--muted); font-size: 12px; margin: 0 0 8px; text-align: right; }
+  .bracket { grid-template-columns: repeat(4, 184px); gap: 0 20px; margin: 0 -12px; padding: 0 12px 10px; }
+  .col h3 { font-size: 11px; flex-direction: column; gap: 2px; }
+  .col-body { min-height: 400px; gap: 14px; }
+  .col:not(.col-3) .slot::after { right: -20px; width: 20px; }
+  .col-2 .col-body::after { right: -11px; }
+  .col-2 .slot::after { width: 10px; right: -11px; }
+  .col-3 .slot::before { left: -10px; width: 10px; }
+  .mhead { padding: 5px 8px; font-size: 10px; }
+  .mhead > span:first-child { display: none; }
+  .mhead { justify-content: flex-end; }
+  .side { grid-template-columns: 14px 22px 1fr auto; gap: 6px; padding: 7px 8px; }
+  .side .logo.sm { width: 22px; height: 22px; font-size: 8px; }
+  .tname b { font-size: 12px; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+  .tname small { display: none; }
+  .bracket { scroll-padding-left: 12px; }
+  .side .score { font-size: 14px; }
+  .side .score small { font-size: 9px; }
+  .seeds td, .seeds th { padding: 8px; }
   .scoreboard { grid-template-columns: 1fr 1fr; gap: 8px; }
   .vs { display: none; }
   .th { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 6px; padding: 12px 8px; }

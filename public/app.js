@@ -83,6 +83,7 @@ function renderBracket(data) {
     <section class="bracket-wrap">
       ${champ ? `<div class="champion">${logo(champ, 'lg')}<div><small>League Champion</small><b>${esc(champ.name)}</b><span>${esc(champ.owner || '')}</span></div></div>` : ''}
       ${live.length ? `<div class="live-strip">${live.map((m) => `<a href="#/matchup/${m.id}"><span class="pill live">LIVE</span> ${esc(data.teams[m.a.teamId]?.abbrev || '')} ${pts(m.a.score)} – ${pts(m.b.score)} ${esc(data.teams[m.b.teamId]?.abbrev || '')}</a>`).join('')}</div>` : ''}
+      <p class="swipe-hint">Swipe to see the full bracket →</p>
       <div class="bracket">
         ${cols.map((ids, i) => `
           <div class="col col-${i}">
@@ -96,11 +97,11 @@ function renderBracket(data) {
 }
 
 function renderSeeds(data) {
-  const ts = Object.values(data.teams).sort((a, b) => a.seed - b.seed);
+  const ts = Object.values(data.teams).sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99));
   return `<details class="seeds" ${innerWidth > 900 ? '' : ''}>
     <summary>Seeding &amp; standings</summary>
     <table><thead><tr><th>Seed</th><th>Team</th><th>Record</th><th>PF</th></tr></thead><tbody>
-    ${ts.map((t) => `<tr class="${t.seed > 8 ? 'out' : ''}"><td>${t.seed}</td><td><span class="tcell">${logo(t, 'xs')} ${esc(t.name)}</span></td><td>${t.wins}-${t.losses}${t.ties ? '-' + t.ties : ''}</td><td>${fmt(t.pointsFor)}</td></tr>`).join('')}
+    ${ts.map((t) => `<tr class="${t.seed > 8 ? 'out' : ''}"><td>${t.seed ?? '–'}</td><td><span class="tcell">${logo(t, 'xs')} ${esc(t.name)}</span></td><td>${t.wins}-${t.losses}${t.ties ? '-' + t.ties : ''}</td><td>${fmt(t.pointsFor)}</td></tr>`).join('')}
     </tbody></table></details>`;
 }
 
