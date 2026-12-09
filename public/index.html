@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <title>Fantasy Playoffs</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" id="brand">
+      <span class="brand-mark">🏆</span>
+      <span class="brand-text"><strong id="league-name">Fantasy Playoffs</strong><small id="league-sub">Loading…</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="live-dot" id="refresh-state" title="Auto-refreshing"></span>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="app" class="app"><div class="loading">Loading playoffs…</div></main>
+  <footer class="footer">Scores from ESPN Fantasy · refreshes every 30s</footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

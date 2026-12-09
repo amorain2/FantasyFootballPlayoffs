@@ -1,0 +1,29 @@
+# Fly.io config for the fantasy playoffs site.
+app = "dads-degenerates-playoffs"
+primary_region = "ord"
+
+[build]
+
+[env]
+  LEAGUE_ID = "1118906136"
+  SEASON = "2026"
+  # PLAYOFF_START_WEEK = "15"   # defaults to the week after ESPN's regular season
+  # SEEDS = "18,12,6,9,1,20,7,4" # optional: lock seeds 1-8 by ESPN team id
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

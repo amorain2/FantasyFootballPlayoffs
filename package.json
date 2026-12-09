@@ -1,0 +1,9 @@
+{
+  "name": "fantasy-football-playoffs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Custom double-bye playoff bracket with live scoring for an ESPN fantasy league",
+  "scripts": { "start": "node server.js", "demo": "DEMO=1 node server.js" },
+  "engines": { "node": ">=20" }
+}
